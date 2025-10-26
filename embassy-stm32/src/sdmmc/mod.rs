@@ -1097,7 +1097,7 @@ impl<'d, T: Instance> Sdmmc<'d, T> {
         InterruptHandler::<T>::enable_interrupts();
         Self::cmd(common_cmd::read_single_block(address), true)?;
 
-        let res = Self::complete_datapath_transfer(true).await;
+        let res = Self::complete_datapath_transfer(false).await;
 
         if res.is_ok() {
             on_drop.defuse();
@@ -1181,7 +1181,7 @@ impl<'d, T: Instance> Sdmmc<'d, T> {
         #[cfg(sdmmc_v2)]
         Self::cmd(common_cmd::write_single_block(address), true)?;
 
-        let res = Self::complete_datapath_transfer(true).await;
+        let res = Self::complete_datapath_transfer(false).await;
 
         match res {
             Ok(_) => {
@@ -1502,6 +1502,8 @@ impl<'d, T: Instance> Sdmmc<'d, T> {
             self.clkcr_set_clkdiv(25_000_000, bus_width)?;
         }
 
+        self.clkcr_set_clkdiv(freq.0, bus_width)?;
+
         self.card = Some(card);
 
         match card {
@@ -1738,7 +1740,7 @@ impl<'d, T: Instance> Sdmmc<'d, T> {
         InterruptHandler::<T>::enable_interrupts();
         Self::cmd(emmc_cmd::send_ext_csd(), true)?;
 
-        let res = Self::complete_datapath_transfer(true).await;
+        let res = Self::complete_datapath_transfer(false).await;
 
         if res.is_ok() {
             on_drop.defuse();
