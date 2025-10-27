@@ -1392,7 +1392,8 @@ impl<'d, T: Instance> Sdmmc<'d, T> {
                     }
                 };
 
-                emmc.capacity = if ocr.access_mode() == 0b10 {
+                emmc.capacity = CardCapacity::HighCapacity;
+                if ocr.access_mode() == 0b10 {
                     // Card is SDHC or SDXC or SDUC
                     CardCapacity::HighCapacity
                 } else {
